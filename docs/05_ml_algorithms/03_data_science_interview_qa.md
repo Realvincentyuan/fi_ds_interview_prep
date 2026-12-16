@@ -38,6 +38,7 @@ Detects junior candidates who recite textbook rescoring techniques (SMOTE, rando
 ### Comprehensive Answer:
 
 #### Why SMOTE (Synthetic Minority Over-sampling Technique) is Dangerous:
+
 1. **Creates Hallucinated, Impossible Financial Combinations**:
     - SMOTE interpolates between $k$-nearest neighbors in continuous Euclidean space:
      > **x_new = x_i + λ × (x_k - x_i), where λ ∈ [0, 1]**
@@ -48,6 +49,7 @@ Detects junior candidates who recite textbook rescoring techniques (SMOTE, rando
     - Artificially inflating fraud from 0.01% to 10% or 50% severely distorts the posterior probability calibration $P(Y=1 \mid X)$. When deployed in production against the true 0.01% base rate, the model produces a catastrophic wave of False Positives, overwhelming fraud operations review queues.
 
 #### What to Do Instead in Production:
+
 1. **Cost-Sensitive Asymmetric Loss**:
     - Optimize the model directly on business dollars rather than binary accuracy by weighting False Negatives (fraud losses) significantly higher than False Positives (customer friction):
      > **Weight_pos = Cost(FN) / Cost(FP)**
@@ -86,6 +88,7 @@ PSI measures the divergence between the development/baseline distribution (**Exp
 | **PSI ≥ 0.25** | **Severe Shift** | **Action required.** Freeze automated limit increases, recalibrate, or revert to conservative policy rules. |
 
 #### Root Cause Diagnostic Workflow when PSI > 0.25:
+
 1. **Decompose to Characteristic Stability Index (CSI)**:
     - Calculate PSI for *each individual input feature* (known as CSI).
     - If model PSI is 0.28, but only one feature (e.g., `revolving_utilization_6m`) has a CSI of 0.45 while other features have CSI < 0.05, the shift is isolated to that specific attribute.
@@ -106,6 +109,7 @@ Tests deep understanding of tree-based interpretability, feature attribution bia
 ### Comprehensive Answer:
 
 #### Biases in Traditional GBDT Importance:
+
 1. **Split Count (Weight / Frequency)**:
     - Simply counts how many times a feature is split on across all trees.
     - **Bias**: Strongly favors continuous features with high cardinality or noisy attributes that provide negligible variance reduction on each split, while penalizing powerful binary features that split decisively at tree roots.
@@ -120,6 +124,7 @@ TreeSHAP is grounded in cooperative game theory (Shapley values), distributing t
 > **φ_i = Σ_{S ⊆ F \ {i}} [ |S|! (|F| - |S| - 1)! / |F|! ] × [ f(S ∪ {i}) - f(S) ]**
 
 TreeSHAP uniquely satisfies four mathematical axioms required for regulatory defensibility:
+
 1. **Efficiency**: The sum of SHAP values across all features equals the difference between model output and expected base value: **Σ φ_i = f(x) - E[f(x)]**.
 2. **Symmetry**: If two features contribute equally to all possible feature coalitions, their SHAP values are identical.
 3. **Dummy Player (Null Effect)**: A feature that does not change the model prediction in any coalition receives a SHAP value of zero.
@@ -137,6 +142,7 @@ Evaluates understanding of probability calibration (Platt Scaling vs. Isotonic R
 ### Comprehensive Answer:
 
 #### Why Tree Models are Uncalibrated:
+
 1. **Sigmoid Compression & Leaf Purity Bias**: Decision tree leaves compute sample averages across a small number of instances. Ensembles push predicted probabilities away from 0.0 and 1.0 (towards intermediate values) or conversely overfit extreme leaves in deep trees.
 2. **Under-sampling / Imbalanced Learning**: When training on downsampled negative datasets, the predicted score reflects the sampled distribution rather than real-world prevalence.
 3. **Boosting Dynamics**: Gradient boosting optimizes rank-order (surrogate loss like log-loss or exponential loss) rather than absolute probabilistic calibration.
@@ -175,12 +181,14 @@ The signature quantitative credit risk interview question at Capital One, Discov
 ### Comprehensive Answer:
 
 #### Step 1: Feature Binning & WOE Transformation
+
 - For each continuous attribute (e.g., `Debt-to-Income`), perform quantile fine-binning into 20–50 buckets.
 - Merge into 4–8 coarse bins ensuring monotonicity of bad rates and minimum 5% sample representation.
 - Calculate Weight of Evidence for each bin $i$:
   > **WOE_i = ln( (G_i / G_total) / (B_i / B_total) )**
 
 #### Step 2: Logistic Regression Modeling
+
 - Fit regularized logistic regression on the transformed WOE variables:
   > **ln(Odds) = ln( P(Good) / P(Bad) ) = β_0 + β_1 WOE_1 + β_2 WOE_2 + ... + β_k WOE_k**
 - Constrain all coefficients $\beta_j > 0$ to guarantee that higher points always align with favorable risk.
@@ -190,6 +198,7 @@ We desire a linear mapping from log-odds to integer score points:
 > **Score = Offset + Factor × ln(Odds)**
 
 The bank establishes two commercial anchor points:
+
 1. **Target Score ($S_0$)** at **Target Odds ($O_0$)**: e.g., Score = 600 at Odds = 50:1.
 2. **Points to Double the Odds (PDO)**: Score increases by $PDO$ (e.g., 20 points) when Odds double ($2 \times O_0$):
    > **Score + PDO = Offset + Factor × ln(2 × Odds) = Offset + Factor × [ ln(Odds) + ln(2) ]**
@@ -301,6 +310,7 @@ Tests understanding of time-to-event dynamics, right-censoring, CECL accounting 
 ### Comprehensive Answer:
 
 #### The Failure of Binary Classification:
+
 1. **Right-Censoring**: A 5-year auto loan originated 12 months ago has not defaulted *yet*. If we label it `0` (non-default), we introduce label bias because it may default in month 24. If we drop active loans, we introduce severe survivorship bias.
 2. **Fixed Observation Window Fallacy**: Classifying default as a binary outcome over 12 months ignores *when* the default occurred. A loan defaulting in month 2 results in catastrophic loss; a loan defaulting in month 58 has already repaid 90% of principal plus substantial interest.
 3. **Competing Risks (Prepayment vs. Default)**: In mortgages and installment loans, borrowers can exit the portfolio through two competing paths: **Default (credit loss)** or **Prepayment (loss of future interest margin)**. Binary classification cannot model competing termination hazards simultaneously.
@@ -336,6 +346,7 @@ Under federal fair lending guidelines, credit models must not produce unjustifie
 - **Rule**: If `AIR < 0.80 (80%)`, the model demonstrates prima facie evidence of **Disparate Impact**.
 
 #### 2. Statistical Parity vs. Equalized Odds
+
 - **Demographic / Statistical Parity**: Requires identical approval rates across groups:
   > **P(Y_pred = 1 | Group = A) = P(Y_pred = 1 | Group = B)**
     - Often commercially unviable in credit risk if underlying credit bureau profiles differ due to broader socioeconomic disparities.
@@ -344,6 +355,7 @@ Under federal fair lending guidelines, credit models must not produce unjustifie
     - Ensures equally creditworthy applicants have identical chances of approval regardless of protected group membership.
 
 #### 3. Remediation Workflow when a Model Fails Fair Lending Audits:
+
 1. **Identify and Remove Proxy Variables**:
     - Even if race or gender is never included in the training data, features like `ZIP code`, `educational institution`, or `first-time homebuyer grant status` can act as high-fidelity proxies. Compute mutual information and correlation between features and protected attributes.
 2. **Search for Less Discriminatory Alternatives (LDA)**:
@@ -382,6 +394,7 @@ The KS statistic is the universal retail banking standard for underwriting score
     - `KS > 60`: Unusually high; investigate potential target leakage.
 
 ### What to Report:
+
 - **To the Executive (C-Suite / Product Head)**: Report **Dollar P&L Impact & Precision/Recall Trade-off** (*"At an approval rate of 68%, our charge-off rate is 2.1%, yielding $14M in net incremental margin"*).
 - **To the Model Validator (MRM / SR 11-7 Auditor)**: Report **KS Statistic, Population Stability Index (PSI), and Brier Calibration Curve**.
 
@@ -396,6 +409,7 @@ Advanced credit risk question testing understanding of sample selection bias (**
 
 #### The Reject Inference Problem:
 A bank can only observe the repayment performance (Good vs. Bad) of applicants who were **approved and booked**. By definition, applicants who were **rejected** have no performance labels.
+
 - If you train a model strictly on accepted borrowers, you are training on a truncated, non-random sample of the population (**Sample Selection Bias**).
 - When the new model is deployed to score the entire applicant pool, it will misestimate risk on marginal and near-prime applicants, systematically underestimating default probabilities in regions where previous underwriting policies rejected applicants.
 
@@ -450,6 +464,7 @@ Tests production ML system design capabilities, low-latency streaming infrastruc
 ```
 
 #### Low-Latency Serving Pipeline:
+
 1. **Dual Storage Architecture (Lambda / Kappa)**:
     - **Online Feature Store (In-Memory Key-Value: Redis / DynamoDB)**: Stores point-in-time sliding aggregations (`txns_last_10m`, `amount_ratio_30d`, `distinct_merchants_24h`). P99 lookup latency < 5ms.
     - **Offline Feature Store (BigQuery / Snowflake / Apache Iceberg)**: Stores historical transaction logs for batch model training and backtesting.
@@ -459,6 +474,7 @@ Tests production ML system design capabilities, low-latency streaming infrastruc
 
 #### Preventing Train-Serving Skew:
 Train-serving skew is the #1 cause of silent fraud model failure in production:
+
 1. **Time-Travel (Point-in-Time Correctness)**:
     - When generating training features from historical logs, features for a transaction at `2026-03-15 14:22:10` must be computed strictly using data available prior to `14:22:10`. Using end-of-day summary tables introduces look-ahead data leakage.
 2. **Unified Feature Definitions (Single Codebase)**:
@@ -478,6 +494,7 @@ Evaluates knowledge of explainable AI, regulatory consumer rights, and actionabl
 
 #### Definition:
 **Algorithmic Recourse** provides an applicant who was rejected with an actionable, minimal set of behavioral changes that would flip the model's decision from Decline to Approve:
+
 - *Feature Attribution (SHAP)* tells the user: *"You were declined because your revolving debt is too high."* (Diagnostic, but not actionable).
 - *Algorithmic Recourse (Counterfactual)* tells the user: *"If you pay down $1,800 of credit card debt over the next 4 months, your approval probability will exceed the required 70% threshold."* (Actionable guidance).
 
@@ -487,6 +504,7 @@ Find a counterfactual profile `x_recourse` that changes the prediction while min
 > **x_recourse = argmin_{x'} [ dist(x, x') + λ × ( f(x') - y_target )^2 ]**
 
 Subject to three mandatory real-world constraints:
+
 1. **Plausibility & Manifold Closeness**: The synthetic counterfactual `x_recourse` must lie within the realistic data distribution (e.g., an applicant cannot have 25 years of credit history with an age of 21).
 2. **Actionability & Directionality**:
     - **Immutable Features**: Age, race, gender cannot be changed.
@@ -504,6 +522,7 @@ Evaluates understanding of temporal dependencies, serial correlation, label leak
 ### Comprehensive Answer:
 
 #### Why Standard K-Fold Cross-Validation Fails:
+
 1. **Future Look-Ahead Leakage**:
     - Standard k-fold randomly shuffles samples. The model will train on data from October 2026 to predict outcomes in March 2026, leaking future macroeconomic trends, market volatility, and seasonal holiday spending patterns into past training splits.
 2. **Information Leakage via Overlapping Labels (Serial Correlation)**:

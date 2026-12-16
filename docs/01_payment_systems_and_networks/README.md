@@ -34,6 +34,7 @@ flowchart LR
 Payment processing is divided into two decoupled phases: **Real-Time (Auth)** and **Batch (Clearing & Settlement)**.
 
 ### Phase 1: Real-Time Authorization (< 2 seconds)
+
 1. **Initiation**: Card presented (EMV chip, NFC, or e-commerce card-not-present).
 2. **Tokenization & Encryption**: Card details tokenized (Network Token or Processor Token) and encrypted via PCI-DSS compliant hardware/protocols.
 3. **Gateway to Acquirer**: Acquirer formats payload into card network protocol (ISO 8583 / ISO 20022).
@@ -47,11 +48,13 @@ Payment processing is divided into two decoupled phases: **Real-Time (Auth)** an
 7. **Hold placed**: Ledger reflects pending hold on cardholder's funds; no money actually changes hands yet.
 
 ### Phase 2: Clearing (End-of-Day Batch)
+
 - Merchant closes out daily register/batch and submits capture records to Acquirer.
 - Acquirer batches records and sends them across the Payment Networks.
 - Networks exchange reconciliation files between acquirers and issuers.
 
 ### Phase 3: Settlement (T+1 to T+3 Days)
+
 - Actual movement of funds between bank reserve accounts at central banks (e.g., Federal Reserve Fedwire).
 - Issuer debits cardholder account, remits net funds (minus interchange) to card network.
 - Network transfers funds to acquirer (minus network assessment fees).
@@ -66,11 +69,13 @@ When a customer buys $100 worth of goods:
 $$\text{Merchant Receives} = \$100 - \text{MDR (Merchant Discount Rate, e.g., 2.5\% = \$2.50)} = \$97.50$$
 
 Where does the $2.50 go?
+
 1. **Interchange Fee (~$1.80 - $2.20)**: Goes to the **Issuing Bank** to cover credit risk, float, reward programs (cashback/points), and operating costs.
 2. **Network Assessment Fee (~$0.12 - $0.15)**: Goes to **Visa / Mastercard** for network infrastructure and brand licensing.
 3. **Acquirer / Processor Markup (~$0.20 - $0.50)**: Goes to **Stripe / Adyen / Fiserv** for APIs, gateway services, and settlement processing.
 
 ### Key Factors Determining Interchange:
+
 - **Card Type**: Credit > Debit (Durbin Amendment caps debit interchange for large US banks at $0.21 + 0.05%).
 - **Tier**: Premium rewards cards (Visa Infinite, World Elite Mastercard) charge higher interchange.
 - **Card Present (CP) vs. Card Not Present (CNP)**: CNP has higher risk of fraud → higher interchange fees.
@@ -81,6 +86,7 @@ Where does the $2.50 go?
 ## 4. Message Standards & Protocols
 
 ### ISO 8583 (Legacy / Dominant Standard)
+
 - Binary/bitmap message protocol with fixed & variable fields.
 - 0100: Authorization Request
 - 0110: Authorization Response
@@ -88,6 +94,7 @@ Where does the $2.50 go?
 - 0420: Reversal Request
 
 ### ISO 20022 (Modern XML / JSON standard)
+
 - Rich semantic data structures, used by modern real-time rails (FedNow, RTP, SEPA Instant).
 - Includes structured remittance data, end-to-end payment tracking, and enhanced fraud screening metadata.
 
@@ -107,6 +114,7 @@ Where does the $2.50 go?
 ## 6. Interview Preparation Questions & Cheat Sheet
 
 ### Common Architectural & System Questions:
+
 1. **Explain the difference between authorization, capture, and settlement.**
 2. **What happens during network tokenization, and why does it improve authorization rates?**
     - *Answer*: Replaces 16-digit PAN with a cryptographic token issued by the card brand. Automatically updates when a card expires or reissues, reducing false declines and eliminating PAN exposure under PCI DSS.

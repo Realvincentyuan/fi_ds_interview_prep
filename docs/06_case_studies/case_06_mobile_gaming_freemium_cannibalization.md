@@ -97,6 +97,7 @@ A top-tier strategy answer structures the decision into five pillars:
   - *Download Revenue*: $200,000 \times \$0.00 = \$0.00$.
   - *In-App Purchase (IAP) Revenue*:
     $$\text{IAP Rev} = 200,000\text{ users} \times 1\text{ purchase} \times \$1.00 = \$200,000$$
+
   - *In-App Advertising Revenue*:
     $$\text{Ad Rev} = 200,000\text{ users} \times 55\text{ hours} \times \$0.02/\text{hour} = \$220,000$$
     > **Ad Revenue per User**: $55\text{ hrs} \times \$0.02/\text{hr} = \mathbf{\$1.10 / user}$.
@@ -119,10 +120,13 @@ A top-tier strategy answer structures the decision into five pillars:
 
   - *Download Revenue*:
     $$\text{Download Rev} = 50,000\text{ users} \times \$10.00 = \$500,000$$
+
   - *In-App Purchase (IAP) Revenue*:
     $$\text{IAP Rev} = 50,000\text{ users} \times 3\text{ purchases} \times \$1.00 = \$150,000$$
+
   - *In-App Advertising Revenue*:
     $$\text{Ad Rev} = 50,000\text{ users} \times 55\text{ hours} \times \$0.00/\text{hour} = \$0.00$$
+
   - *Total Paid Revenue*:
     $$\text{Rev}_{\text{paid}} = \$500,000 + \$150,000 + \$0 = \mathbf{\$650,000} \quad (\mathbf{\$13.00 / user})$$
 
@@ -181,6 +185,7 @@ $$12p + 2 - 2p = 3$$
 $$10p = 1 \implies \mathbf{p = 10\%}$$
 
 #### Verification:
+
 - **Paid Upgraders** ($10\% \times 200\text{k} = 20,000\text{ users}$): $20,000 \times \$12.00 = \mathbf{\$240,000}$.
 - **Free Users** ($90\% \times 200\text{k} = 180,000\text{ users}$): $180,000 \times \$2.00 = \mathbf{\$360,000}$.
 - **Total Combined Profit**:
@@ -215,6 +220,7 @@ flowchart TD
 ### Step 1: Unit Profit Breakdown Across the 3 Cohorts
 
 #### Cohort 1: Pure Free Users (`Stay Free`)
+
 - **Volume**: $N_1 = 200,000$.
 - **Ad Revenue**: $55\text{ hrs} \times \$0.02 = \mathbf{\$1.10}$.
 - **IAP Revenue**: $1\text{ txn} \times \$1.00 = \mathbf{\$1.00}$.
@@ -223,6 +229,7 @@ flowchart TD
   $$\pi_1 = \$1.00 + \$1.10 - \$0.10 = \mathbf{\$2.00 / user}$$
 
 #### Cohort 2: Transferred Users (`Defected from Paid to Free`)
+
 - **Volume**: $X$ users (defectors from the 50,000 paid target).
 - **Behavioral Nature**: These are **high-intent core gamers**. They refused to pay the `$10` download fee because a free option existed, but once inside the free game:
   - *Ad Revenue*: They play for 55 hours and watch ads $\rightarrow 55 \times \$0.02 = \mathbf{\$1.10}$.
@@ -233,6 +240,7 @@ flowchart TD
   > *Critical Insight*: A transferred user generates **`$4.00` profit**—twice as much as a regular free user (`$2.00`), but `$8.00` less than if they had paid upfront (`$12.00`).
 
 #### Cohort 3: Loyal Paid Users (`Stay in Paid`)
+
 - **Volume**: $N_3 = 50,000 - X$.
 - **Unit Profit**:
   $$\pi_3 = \$10.00\text{ (download)} + \$3.00\text{ (IAP)} + \$0.00\text{ (Ads)} - \$1.00\text{ (mkt)} = \mathbf{\$12.00 / user}$$
@@ -252,6 +260,7 @@ $$\Pi_{\text{Dual}}(X) = \$400,000 + 4X + \$600,000 - 12X$$
 $$\Pi_{\text{Dual}}(X) = \mathbf{\$1,000,000 - 8X}$$
 
 Where:
+
 - **`$1,000,000`** = The theoretical maximum profit if there were zero cannibalization ($X = 0$).
 - **`-$8.00`** = The net profit destroyed for every paid user who defects to free ($\$4.00 - \$12.00 = -\$8.00$).
 
@@ -271,8 +280,10 @@ $$\alpha = \frac{50,000}{50,000} = \mathbf{100\%}$$
 
 #### 🔍 Critical Strategic Finding:
 Because $X \le 50,000$ represents **100% of the paid user base**:
+
 - Even in the absolute worst-case scenario where **100% of paid users defect to the free app** ($X = 50,000$):
   $$\Pi_{\text{worst-case}} = \$1,000,000 - 8(50,000) = \$1,000,000 - \$400,000 = \mathbf{\$600,000}$$
+
 - **Releasing both products will NEVER make less than the standalone Paid app ($600k)!**
 - The high-intent spend of transferred users (`$4.00/user`) combined with baseline free profit (`$400k`) creates a guaranteed floor at `$600,000`.
 

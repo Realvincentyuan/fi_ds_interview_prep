@@ -73,10 +73,12 @@ To convert logistic regression output into a consumer-facing credit score:
 > **Offset = Target Score - [Factor × ln(Target Odds)]**
 
 Every single feature bin translates into exact additive points on the credit report, allowing instant calculation of:
+
 - **Base Score Points** = Offset + Factor × β_0
 - **Attribute Bin Points** = Factor × β_j × WOE_ij
 
 ### Why Banks Use Scorecards Over XGBoost
+
 1. **Adverse Action Notice (FCRA & Reg B Compliance)**: Under the Fair Credit Reporting Act, if an applicant is denied, the lender is legally required to provide the **top 4 principal reasons** (e.g., "Proportion of balances to credit limits is too high"). Scorecards provide mathematically exact, monotonic reason codes derived directly from the lowest point-deduction attributes.
 2. **Guaranteed Monotonicity**: Binning enforces that higher revolving credit card utilization *must always* decrease credit score. Tree models without explicit constraints can experience non-monotonic localized flips due to small-sample splits.
 3. **Regulatory Audit Defense (SR 11-7)**: Full algebraic transparency allows bank examiners (OCC, Fed, CFPB) to inspect every coefficient and bin cutoff.
@@ -97,11 +99,13 @@ EBM fits a **GA2M (Generalized Additive Model with pairwise interactions)**:
 > **g(E[Y]) = β_0 + Σ f_i(x_i) + Σ f_ij(x_i, x_j)**
 
 Where:
+
 - `g(·)` is the link function (logit for binary classification).
 - `f_i(x_i)` is a non-linear shape function learned for single feature $x_i$ via round-robin shallow tree boosting.
 - `f_ij(x_i, x_j)` captures pairwise interaction effects between selected features.
 
 ### Why EBM is Gaining Adoption in Fintech:
+
 1. **Performance Parity with XGBoost**: Captures complex non-linear curves without manual feature binning or spline engineering.
 2. **Exact Feature Contribution Lookup**: Each single-variable function `f_i(x_i)` can be extracted as a 1D lookup table or curve. Feature contributions are purely additive, making adverse action reason code generation as simple as a scorecard.
 3. **No Target Leakage across Features**: Because trees are trained round-robin on one feature at a time with a very low learning rate, features cannot mask or confound each other during base training.
@@ -131,12 +135,14 @@ To incorporate asymmetric business costs into GBDT training:
 > **Loss_cost = Σ [ - c_FN × y_i × ln(p_i) - c_FP × (1 - y_i) × ln(1 - p_i) ]**
 
 Where:
+
 - `c_FN`: Dollar cost of chargeback + scheme fine + fraud write-off (e.g., $100+).
 - `c_FP`: Operational review cost + customer friction penalty (e.g., $2–$5).
 - First and second order gradients ($g_i$ and $h_i$) are analytically derived and passed to XGBoost/LightGBM's custom objective function.
 
 ### Real-Time Low-Latency Deployment Architecture
 To meet payment scheme network timeouts (< 50ms total budget, with ML scoring allocated < 5ms):
+
 - **Treelite / ONNX Compilation**: Converts trained decision trees into branchless C code or byte-code arrays, eliminating tree traversal overhead and achieving sub-millisecond inference on commodity CPUs.
 - **Monotonic Constraints**: When training GBDTs for underwriting or limit-setting, monotonic constraints (`monotone_constraints = (1, -1, ...)`) ensure that higher income strictly increases approval probability, preventing local over-fitting anomalies.
 
@@ -145,6 +151,7 @@ To meet payment scheme network timeouts (< 50ms total budget, with ML scoring al
 ## 4. Graph Neural Networks (GNN) & Graph Analytics
 
 Single-transaction tabular models evaluate transactions in isolation. However, sophisticated financial crime syndicates operate across interconnected networks:
+
 - **Synthetic Identity Rings**: Multiple synthetic personas sharing the same physical address, phone number, or authorized-user tradelines.
 - **Card Bust-Out Fraud**: Compromised accounts transacting at the same fraudulent merchant POS terminals within seconds.
 - **AML Layering & Mule Accounts**: Fast dispersion of funds across layered chains of intermediate accounts to disguise illicit origins.
@@ -167,6 +174,7 @@ Financial graphs are **heterogeneous** with multiple node types (Cards, Users, D
 > **h_i^(l+1) = σ( W_0 · h_i^(l) + Σ_{r ∈ R} Σ_{j ∈ N_i^r} (1 / c_{i,r}) · W_r · h_j^(l) )**
 
 Where:
+
 - `h_i^(l)` is the representation vector of entity $i$ at layer $l$.
 - `R` is the set of relations (e.g., `has_card`, `shared_phone`, `sent_p2p`).
 - `W_r` is a relation-specific transformation matrix learning the distinct risk signal of that connection type.
@@ -175,6 +183,7 @@ Where:
 Standard GCNs require full-graph Laplacian computation, which is computationally intractable on massive banking transaction graphs with billions of edges. GraphSAGE samples a fixed-size local neighborhood, allowing **mini-batch training and inductive inference on unseen new accounts**.
 
 #### 3. Graph Community Detection (Louvain & Cycle Detection)
+
 - **Louvain Modularity Optimization**: Unsupervised partitioning of the graph to detect dense subgraphs (fraud clusters) operating in isolation from the broader economic network.
 - **Directed Cycle Detection**: Uncovers circular layering schemes where funds hop through 5+ accounts and return to the original sender to inflate credit scores or wash funds.
 
@@ -183,6 +192,7 @@ Standard GCNs require full-graph Laplacian computation, which is computationally
 ## 5. Survival Analysis & Delinquency Roll Rates
 
 In credit risk, asking *"Will this borrower default?"* (binary classification) is often the wrong question. What matters to bank capital planning (CECL, IFRS 9) is:
+
 1. **When will the borrower default?** (Time-to-event)
 2. **What is the cumulative loss over a multi-year economic lifetime?**
 3. **Will the borrower prepay early, stripping out expected interest margin?**
@@ -195,6 +205,7 @@ Estimates the probability that a loan survives beyond time $t$ in the presence o
 > **S(t) = Π_{t_i ≤ t} [ 1 - (d_i / n_i) ]**
 
 Where:
+
 - `d_i`: Number of default events observed at time $t_i$.
 - `n_i`: Number of active loans at risk just prior to time $t_i$.
 
@@ -238,6 +249,7 @@ Each entry $p_{ij}$ represents the empirical or modeled probability that an acco
 Supervised models cannot detect novel fraud vectors ("zero-day fraud", account takeovers with new bypass techniques, or internal employee embezzlement) because labelled training samples do not yet exist.
 
 ### 1. Isolation Forest
+
 - **Mechanism**: Randomly selects a feature and a random split value between the min and max of that feature.
 - **Core Principle**: Anomalous transactions are isolated with far fewer recursive splits than normal transaction clusters.
 - **Anomaly Score**:
@@ -247,6 +259,7 @@ Supervised models cannot detect novel fraud vectors ("zero-day fraud", account t
 - **Threshold**: Scores approaching 1.0 indicate severe anomalies; scores < 0.5 are standard legitimate activity.
 
 ### 2. Autoencoders (Deep Reconstruction Anomaly)
+
 - **Architecture**: A bottleneck neural network trained strictly on legitimate non-fraud historical transactions.
 - **Reconstruction Error**:
   > **Reconstruction Loss = || x - x_hat ||^2**
@@ -277,6 +290,7 @@ The regulatory standard metric used to detect population shift and data drift in
 > **PSI = Σ [ (% Actual_i - % Expected_i) × ln( % Actual_i / % Expected_i ) ]**
 
 Where:
+
 - **Expected**: Baseline development/validation population distribution across score bins.
 - **Actual**: Current production population distribution in a given month.
 

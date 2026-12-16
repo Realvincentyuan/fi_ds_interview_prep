@@ -2,6 +2,7 @@
 
 ## 1. Problem Statement
 A global e-commerce merchant processes $10 Billion in annual Gross Payment Volume (GPV) across 15 countries. Currently, all transactions are routed through a single primary acquirer with an average Authorization Rate of **87.2%**.
+
 - **Industry Benchmark**: 91.5% for comparable merchants.
 - **Financial Impact**: Each 1.0% (100 basis points) increase in authorization rate unlocks `$100M` in incremental settled GMV.
 - **Objective**: Design a Smart Payment Routing & Decline Retry Engine that maximizes approval rates while minimizing processor fees and latency.
@@ -43,11 +44,13 @@ flowchart TD
 ## 4. Algorithmic Formulation: Contextual Thompson Sampling
 
 The routing engine faces an **Exploration vs. Exploitation** dilemma:
+
 - If Acquirer A has a 92% approval rate for Chase debit cards, we want to exploit it.
 - However, Acquirer B may have recently upgraded its direct connection to Chase; we need to allocate a small percentage of traffic to explore its performance.
 
 ### Formulation
 For each transaction with context vector $x_t \in \mathbb{R}^d$ (encoding card scheme, issuing country, BIN tier, ticket size bucket, currency):
+
 1. Sample parameter vector $\tilde{\theta}_a \sim \mathcal{N}(\hat{\theta}_a, \Sigma_a)$ for each available acquirer rail $a$.
 2. Select arm $a^* = \arg\max_{a} \left[ x_t^T \tilde{\theta}_a - \lambda \cdot \text{Cost}(a) \right]$.
 3. Observe outcome $r_t \in \{0, 1\}$ (Approval or Decline).

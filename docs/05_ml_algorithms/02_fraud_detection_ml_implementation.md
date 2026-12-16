@@ -65,6 +65,7 @@ Fraud models require features that capture anomalous deviations in speed, locati
 ### High-Cardinality Categorical Encoding in Fraud
 
 Payment fraud detection is dominated by high-cardinality, heavy-tailed categorical entities:
+
 - `merchant_id` (10M+ distinct merchants)
 - `terminal_id` / `card_acceptor_id` (POS hardware devices)
 - `device_fingerprint_hash` (browser/canvas/hardware identifiers)
@@ -72,6 +73,7 @@ Payment fraud detection is dominated by high-cardinality, heavy-tailed categoric
 - `ip_subnet_c` / `asn` (Autonomous System Numbers, internet routing blocks)
 
 Standard encoding techniques fail catastrophically in this domain:
+
 - **One-Hot Encoding**: Causes combinatorial dimensionality explosion, memory exhaustion, and split starvation in decision trees.
 - **Frequency / Count Encoding**: Captures volume but misses risk propensity (a merchant with 1M transactions and 0.01% fraud has identical encoding to a high-risk merchant with 1M transactions and 12% fraud).
 - **Greedy Target Encoding (Standard Mean Target Statistics)**: Causes severe **target leakage and conditional shift**.
@@ -85,6 +87,7 @@ To understand why CatBoost's Ordered Target Encoding is the gold standard, consi
 > **TS_c = Σ_{i: x_i = c} y_i / Σ_{i: x_i = c} 1**
 
 #### Worked Failure Scenario in Payment Fraud:
+
 1. Suppose a new merchant `merchant_xyz` appears in the training set with **only 1 transaction**, and that transaction was fraudulent ($y_1 = 1$).
 2. Greedy Target Encoding computes:
     - `TS(merchant_xyz) = 1 / 1 = 1.0` (100% fraud rate).
@@ -121,6 +124,7 @@ Let `σ = (σ_1, ..., σ_n)` be a random permutation of the training set. For sa
 > **Ordered_TS(x_i) = [ Σ_{j: σ(j) < σ(i), x_j = c} y_j + (a × p) ] / [ Σ_{j: σ(j) < σ(i), x_j = c} 1 + a ]**
 
 Where:
+
 - `Σ_{j: σ(j) < σ(i), x_j = c} y_j`: Count of fraudulent transactions for category `c` observed **strictly before** sample `i` in permutation `σ`.
 - `Σ_{j: σ(j) < σ(i), x_j = c} 1`: Total count of transactions for category `c` observed **strictly before** sample `i` in permutation `σ`.
 - `p`: The **global prior** (the overall baseline fraud rate across the entire training dataset, e.g., 0.0005 or 0.05%).
@@ -129,6 +133,7 @@ Where:
 
 #### 2. Numerical Walkthrough with Prior Smoothing:
 Let global prior fraud rate `p = 0.001` (0.1%), smoothing weight `a = 2.0`.
+
 - **First time a merchant appears in the permutation** (count = 0):
     - `Ordered_TS = [ 0 + (2.0 × 0.001) ] / [ 0 + 2.0 ] = 0.001`
     - It cleanly defaults to the **global prior**! Zero target leakage.
@@ -141,6 +146,7 @@ Let global prior fraud rate `p = 0.001` (0.1%), smoothing weight `a = 2.0`.
 
 #### 3. Why Multiple Permutations Are Mandatory:
 If CatBoost used only a single permutation:
+
 - Instances near the beginning of the order would have target statistics based on very few samples (high variance).
 - Instances near the end would have statistics based on many samples (low variance).
 - **The Solution**: CatBoost generates multiple independent random permutations (typically 4 in training). For each tree constructed in the ensemble, a different random permutation is used to calculate the Ordered TS, ensuring variance symmetry across all training samples.
@@ -151,12 +157,14 @@ A critical question in financial data science interviews is:
 *If no transaction timestamp column is passed to CatBoost, how does it know what is 'past' and what is 'future'?*
 
 ##### Mode A: Default Mode (`has_time=False`) — Synthetic "Virtual Time"
+
 - CatBoost does **not** inspect a datetime column.
 - Instead, it invents a synthetic "virtual time arrow" by generating **random permutations** `σ` of row indices: `[0, 1, 2, ..., N-1]`.
 - For permutation `σ`, sample `i` considers any sample `j` where `σ(j) < σ(i)` as its "past".
 - **Why this works**: The mathematical goal of Ordered TS is **leakage prevention**—ensuring sample `i`'s own ground-truth label `y_i` is never included in its own feature computation. Generating random permutations guarantees zero self-leakage on tabular data without requiring any timestamp metadata.
 
 ##### Mode B: Real-Time Fraud Mode (`has_time=True`) — Strict Physical Time
+
 - In production payment fraud, true historical causality matters: a fraud wave that occurred next month should not inform the target encoding of a transaction that happened today!
 - If your training DataFrame is pre-sorted chronologically by `transaction_timestamp`:
   ```python
@@ -172,10 +180,12 @@ A critical question in financial data science interviews is:
 ### Dynamic On-The-Fly Feature Combinations in CatBoost
 
 Fraud attacks rarely manifest along a single categorical dimension. Sophisticated fraud syndicates rotate individual attributes while maintaining a consistent attack footprint across **joint intersections**:
+
 - `device_fingerprint` + `mcc_code` (Legitimate iPhone transacting at an electronics store vs. high-risk gambling MCC).
 - `issuer_country` + `merchant_country` + `card_type` (Cross-border prepaid card attack).
 
 #### How CatBoost Constructs Combinations On The Fly:
+
 1. In standard GBDTs, modeling joint categorical interactions requires manual feature engineering (e.g., string concatenation: `df['device_mcc'] = df['device'] + '_' + df['mcc']`), causing exponential feature space explosion.
 2. CatBoost combines categorical features **dynamically during tree construction**:
     - At the root split, CatBoost evaluates single features (e.g., split on `mcc_code`).
@@ -188,6 +198,7 @@ Fraud attacks rarely manifest along a single categorical dimension. Sophisticate
 ### Inference-Time Execution & Production Serving
 
 During real-time production scoring (or testing):
+
 1. The random permutations are no longer used.
 2. The target statistic is computed over the **entire completed training dataset**:
 
@@ -321,16 +332,19 @@ Time Axis ───────────────────────�
 ### The 3 Critical Failure Modes of Standard Splits in Fraud
 
 #### 1. Temporal Look-Ahead Bias (Time-Travel Leakage)
+
 - Fraud is adversarial, adaptive, and non-stationary. Fraud syndicates test card numbers, exploit specific merchant vulnerabilities, and pivot to new BIN attack vectors week over week.
 - If you randomly shuffle transactions across time, the training set uses future fraud vectors (from October) to predict past transactions (in March).
 - **The Consequence**: The model achieves an artificially inflated validation PR-AUC of 0.85 during development, but its performance plummets to 0.30 immediately upon live deployment because it never learned to generalize to unseen, future attack strategies.
 
 #### 2. Entity & Account Group Leakage (Serial Correlation)
+
 - When a cardholder account is compromised or a card is tested, fraudsters execute a high-frequency burst of 5 to 20 transactions within a short window (e.g., automated $1 authorizations across multiple merchants within 10 minutes).
 - In a random split, transactions from the **same compromised cardholder or device fingerprint** land simultaneously in both Train and Test.
 - **The Consequence**: The decision tree splits on `device_hash` or `cardholder_id`, memorizing the identity of that specific compromised victim rather than learning behavioral fraud dynamics.
 
 #### 3. Immature Label Contamination (The 60–90 Day Chargeback Gap)
+
 - Unlike click-through rate prediction where labels arrive in seconds, fraud ground truth suffers from a **30 to 90 day label maturation lag** (the time it takes for a cardholder to review their monthly statement, file a dispute, and have the issuer log a TC40/SAFE chargeback).
 - If you split a recent dataset (e.g., transactions from the past 45 days) into Train and Test, **unreported fraud is erroneously labeled as legitimate (`Y = 0`)**.
 - **The Consequence**: The model is actively trained and evaluated on corrupted ground truth, penalizing the model for correctly flagging unconfirmed fraud attacks!
@@ -364,11 +378,13 @@ Fold 4: [ Train: M1 - M6 ] ──► [ Purge: 30d ] ──► [ Test: M7 ]
 
 #### Why Purging is Mathematically Required:
 If your feature store computes sliding lookback aggregates (e.g., `spend_last_30d` or `distinct_merchants_last_14d`), an observation on Day `t` in the test set uses raw transactions from Days `t - 30` to `t`.
+
 - If the training set ends on Day `t - 1`, the test features incorporate raw transaction events that overlap with the training label evaluation window!
 - A **Purge Window** equal to the maximum feature lookback duration (e.g., 30 days) must be excised between the train fold end date and the test fold start date.
 
 #### Entity Grouping (`GroupTimeSeriesSplit`):
 To prevent entity identity memorization:
+
 - Partition by **Cardholder ID / Account ID**.
 - Ensure that all transactions originating from a given cardholder or device within an attack episode reside **strictly within a single fold**.
 
@@ -394,10 +410,12 @@ At inference time, pass raw model scores through this closed-form Bayes odds-rat
 ---
 
 ##### Why Downsampling Negatives is Beneficial in the First Place:
+
 1. **Computational & Memory Throughput**: Large financial institutions process hundreds of millions of transactions annually with fraud rates around 0.05% (50,000 frauds out of 100,000,000 events). Training GBDT models on all 100 million rows requires massive memory and days of compute. Downsampling negatives by `β = 0.05` reduces the dataset from 100M rows to ~5M rows—slashing training time by 90%+ while retaining **100% of the valuable fraud instances**.
 2. **Gradient Signal Concentration**: In standard cross-entropy loss, 99.95% of transactions are trivial, repetitive legitimate purchases. Summing tens of millions of near-zero negative gradients dilutes the backpropagation signal. Downsampling concentrates gradient updates onto the decision boundary.
 
 ##### Why Recalibration is Strictly Necessary:
+
 1. **Prior Shift & Artificial Score Inflation**: The GBDT optimizes log-loss on the *sampled* distribution. Because negatives were decimated by factor `β`, the model perceives fraud to be roughly `1 / β` times more common than reality (e.g., perceived 0.5% or 5.0% instead of 0.05%). Without recalibration, predicted output probabilities `p_sample` are systematically inflated by ~10x to ~20x!
 2. **Optimal Financial Thresholding (Cost-Sensitive Matrix)**:
     - In payments, fraud systems do not make decisions on arbitrary rank percentiles; they optimize **Expected Dollar P&L**:
@@ -415,6 +433,7 @@ At inference time, pass raw model scores through this closed-form Bayes odds-rat
 
 ##### Mathematical Proof & Bayes Odds-Ratio Derivation:
 Let `S = 1` indicate that a transaction is selected for the training set:
+
 - Positives (Fraud, `Y = 1`) are retained completely: `P(S = 1 | Y = 1) = 1`
 - Negatives (Legitimate, `Y = 0`) are sampled at rate `β`: `P(S = 1 | Y = 0) = β`
 
@@ -544,6 +563,7 @@ Focal loss dynamically scales cross-entropy based on how difficult an example is
 Grid search is computationally prohibitive, and random search is inefficient for complex tree ensembles. The production standard is **Bayesian Optimization using Tree-structured Parzen Estimators (TPE)** via Optuna.
 
 #### Key Optimization Guidelines:
+
 1. **Never Optimize on ROC-AUC**: A model can achieve 0.98 ROC-AUC while having terrible precision at low false positive rates.
 2. **Optimize on Business Metrics**: Use **Recall at a Fixed False Positive Rate** (e.g., *Maximize Recall at FPR = 0.5%*) or **Net Dollar Savings**.
 3. **Walk-Forward Validation**: Evaluate objective trials on an Out-of-Time (OOT) validation cohort to ensure temporal stability.
@@ -624,10 +644,12 @@ Once the model predicts calibrated fraud probabilities $P(\text{Fraud} \mid X)$,
 ### Analytical Threshold Derivation
 
 Let:
+
 - $L_{\text{FN}}$: Loss when fraud is missed (Chargeback dollar amount + scheme network fines, e.g., $150).
 - $C_{\text{FP}}$: Cost when legitimate transaction is declined (Customer friction + lost interchange profit, e.g., $5).
 
 The expected financial loss of deciding to Approve versus Decline:
+
 - Expected Loss of **Approve** = $P(\text{Fraud}) \times L_{\text{FN}}$
 - Expected Loss of **Decline** = $(1 - P(\text{Fraud})) \times C_{\text{FP}}$
 
@@ -724,6 +746,7 @@ predictor = treelite_runtime.Predictor("./libfraud_model.so", nthread=1)
 The most deceptive aspect of fraud machine learning is **Label Lag**.
 
 ### The Label Delay Phenomenon
+
 - When a fraudulent transaction occurs today, the cardholder does not notice until their monthly statement arrives.
 - The dispute is filed, submitted to the issuer, and processed via Visa/Mastercard chargeback networks (**TC40 / SAFE reports**).
 - **Average label maturation lag is 30 to 90 days!**
@@ -773,5 +796,6 @@ Transaction Date (Day 0) ──► First 14 Days: 90% of fraud is UNLABELED (App
 
 ### Emergency Rule Kill-Switch (Circuit Breakers)
 If the primary ML scoring engine exceeds timeout thresholds (> 15ms) or crashes due to unexpected data types, the architecture must execute a **graceful fallback**:
+
 1. Fall back to a cached deterministic rule engine (e.g., Velocity checks, Geo-blocking, High-risk country rules).
 2. Never default to hard-declining all traffic during a model outage (which destroys merchant revenue); default to conservative rule filtering.

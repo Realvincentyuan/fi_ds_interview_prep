@@ -36,6 +36,7 @@ flowchart TD
 
 ### Pro-Tip 1: Re-Phrase & Anchor the Objective (Never Jump Straight to Math)
 When an interviewer presents a scenario with numbers (e.g., *"15% pay in full, now we offer a 60% settlement, should we do it?"*), weak candidates immediately start multiplying numbers. **Top candidates pause and re-phrase:**
+
 1. **Re-state the core trade-off**: *"To make sure I'm aligned: Capital One is considering offering a 40% haircut to accelerate recoveries. The core tension is whether the incremental cash collected from non-payers outweighs the revenue lost from cannibalizing full-payers. Is that right?"*
 2. **Clarify the North Star metric**: Confirm if the objective is **Gross Cash Collected**, **Net Margin (after call center/collections costs)**, or **Customer Lifetime Value (retaining the cardholder)**.
 3. **Confirm boundary conditions**: Ask whether this offer is extended across all delinquencies simultaneously or staged, and whether fixed collections overhead changes.
@@ -44,10 +45,12 @@ When an interviewer presents a scenario with numbers (e.g., *"15% pay in full, n
 
 ### Pro-Tip 2: The "Normalize & Unitize" Rule (Make Math Effortless)
 Big numbers ($2,000,000 active accounts, $500 monthly spend, $40M portfolio deficit) are designed to trigger cognitive overload and arithmetic mistakes under pressure.
+
 * **The Rule of 100 (Cases 06, 07, 09)**: When dealing with percentages ($15\%$, $10\%$, $60\%$), normalize the problem to **100 accounts / users**.
   * Working with $15$ customers, $10$ customers, and $5$ defectors is vastly faster and less error-prone than juggling millions.
 * **Calculate Unit Revenue & Unit Cost First (Cases 03, 04, 06, 08)**:
   $$\text{Unit Margin} = \text{Unit Revenue} - \text{Unit Variable Cost}$$
+
   * In [Case 06](case_06_mobile_gaming_freemium_cannibalization.md): Calculate that a Paid user delivers **$12.00 net margin** and a Free user delivers **$2.00 net margin** before touching the 200,000 total user base.
   * In [Case 08](case_08_credit_card_tier_segmentation_database_glitch.md): Calculate the per-cardholder annual net profit (`+$35` Regular vs. `+$100` Premium) before modeling portfolio-level turnaround.
   * In [Case 09](case_09_debt_collections_cannibalization_breakeven.md): Calculate expected value per account ($15\% \times \$2,000 = \$300$ vs. $\$200 + \$120 = \$320$) to instantly establish the answer.
@@ -74,6 +77,7 @@ Whenever a discount, season pass, subscription, or cheaper tier is introduced, *
 
 ### Pro-Tip 4: Watch for Behavioral Traps (Adverse Selection & Moral Hazard)
 Top scores go to candidates who identify how humans strategically "game" policies:
+
 * **Adverse Selection (Case 04: Co-Working)**: When transitioning from hourly to unlimited subscription, who buys the subscription first? The heaviest users who spend 40 hours/week. If you price using average historical usage, you guarantee massive operating losses.
 * **Moral Hazard (Case 09: Collections)**: If borrowers know Capital One offers 40% discounts on default, strategic defaults increase, and full-paying customers will deliberately delay payments to receive the haircut.
 * **Game-Theoretic Retaliation (Case 05: Power Auctions)**: If a generator attempts to exercise market power by withholding baseload capacity to spike the market clearing price, competitors' marginal units will clear instead, stranding your generation.
@@ -82,6 +86,7 @@ Top scores go to candidates who identify how humans strategically "game" policie
 
 ### Pro-Tip 5: Operationalize the Solution (Don't Just Report a Number)
 Interviewers love when you design operational safeguards that eliminate cannibalization entirely:
+
 * **Dynamic Waterfall Staging (Cases 02, 09)**: Never offer discounts immediately.
   * *Stage 1 (Days 1–60)*: Demand 100% full balance to harvest the solvent full-payers ($15\%$).
   * *Stage 2 (Days 90+)*: Offer the 60% settlement *only* to remaining delinquent accounts who failed Stage 1. This reduces cannibalization to near **zero**!

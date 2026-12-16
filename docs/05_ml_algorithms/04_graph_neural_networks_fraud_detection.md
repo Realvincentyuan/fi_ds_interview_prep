@@ -13,6 +13,7 @@ In traditional tabular machine learning (XGBoost, LightGBM), each transaction or
 $$\mathbf{x}_i \in \mathbb{R}^d \implies \hat{y}_i = f(\mathbf{x}_i)$$
 
 However, organized financial crime is fundamentally **relational, multi-hop, and non-I.I.D.**:
+
 * **Carding Syndicates**: Hundreds of burner accounts sharing the same physical iPhone device hash or subnet.
 * **First-Party Synthetic Identity Rings**: Fraudsters combining real SSNs, fabricated names, and shared mailing addresses or phone numbers.
 * **Money Laundering Mules (AML)**: Complex layering networks structuring funds across cycles, fan-outs, and multi-hop hops before cashing out.
@@ -86,6 +87,7 @@ For every incoming edge $(u, v) \in \mathcal{E}$, compute a directed message vec
 $$\mathbf{m}_{u \to v}^{(k)} = \text{MESSAGE}^{(k)}\left(\mathbf{h}_u^{(k-1)}, \mathbf{h}_v^{(k-1)}, \mathbf{e}_{uv}\right)$$
 
 Where:
+
 * $\mathbf{h}_u^{(k-1)} \in \mathbb{R}^{d_{k-1}}$: State of source neighbor node $u$ at previous layer.
 * $\mathbf{h}_v^{(k-1)} \in \mathbb{R}^{d_{k-1}}$: State of target ego node $v$ at previous layer.
 * $\mathbf{e}_{uv} \in \mathbb{R}^{d_e}$: Edge attribute vector (e.g., transaction dollar amount, timestamp, payment rail).
@@ -98,6 +100,7 @@ Because graph neighborhoods are unordered and vary in degree ($\deg(v) \in [1, 1
 $$\mathbf{m}_v^{(k)} = \text{AGGREGATE}^{(k)}\left( \left\{ \mathbf{m}_{u \to v}^{(k)} : u \in \mathcal{N}(v) \right\} \right)$$
 
 Standard aggregation operators:
+
 * **Sum Aggregator**: $\mathbf{m}_v^{(k)} = \sum_{u \in \mathcal{N}(v)} \mathbf{m}_{u \to v}^{(k)}$ (Preserves volume/degree signals; sensitive to super-nodes).
 * **Mean Aggregator**: $\mathbf{m}_v^{(k)} = \frac{1}{|\mathcal{N}(v)|} \sum_{u \in \mathcal{N}(v)} \mathbf{m}_{u \to v}^{(k)}$ (Scale-invariant; captures average neighborhood behavior).
 * **Max-Pooling**: $\mathbf{m}_v^{(k)} = \max_{u \in \mathcal{N}(v)} \left( \sigma(\mathbf{W}_{\text{pool}} \mathbf{m}_{u \to v}^{(k)} + \mathbf{b}) \right)$ (Isolates most extreme adversarial signals).
@@ -148,9 +151,11 @@ $$\lim_{K \to \infty} \mathbf{h}_v^{(K)} = \mathbf{h}_u^{(K)} = \mathbf{c} \quad
 > In financial risk, fraud prevalence is typically $0.05\%$ ($1$ fraudster per $2,000$ legitimate users). If a GNN averages across $K \ge 3$ layers, the rare anomalous signal of the fraudster is exponentially diluted by legitimate neighborhood averages, causing **complete loss of discriminative power**!
 
 ### Mitigating Over-Smoothing in Risk Production:
+
 1. **Shallow Depth Standard ($K=2$)**: In financial fraud, $K=2$ is virtually always optimal (catching *"accounts sharing an entity with a known bad actor"* without expanding into global graphs).
 2. **Residual & Skip Connections (Jumping Knowledge Networks)**: Concatenate intermediate embeddings across all layers before the final classification head:
    $$\mathbf{h}_v^{\text{final}} = \text{CONCAT}\left(\mathbf{h}_v^{(0)}, \mathbf{h}_v^{(1)}, \mathbf{h}_v^{(2)}\right) \mathbf{W}_{\text{classifier}}$$
+
 3. **PairNorm / NodeNorm Regularization**: Enforce variance across node embeddings after every message-passing step to prevent collapse into a single point.
 
 ---
@@ -193,6 +198,7 @@ Not all PII should be converted into graph nodes. In banking risk, we evaluate c
 ### Step 2: Cryptographic Tokenization (HMAC-SHA256 with Rotating Salt)
 
 To prevent data exfiltration and comply with GDPR / CCPA, **raw PII must never exist as plaintext node IDs or attributes in the GNN store**:
+
 * Use **HMAC-SHA256** with an enterprise Hardware Security Module (HSM) salt.
 * **Deterministic Equality**: Preserves identity matching ($\text{SSN}_A == \text{SSN}_B \iff \text{Hash}_A == \text{Hash}_B$) without storing actual Social Security Numbers.
 
@@ -333,6 +339,7 @@ flowchart TD
 
 ### The Problem
 In financial systems, edges and labels arrive asynchronously over time:
+
 * Transaction $T_1$ occurs on **Day 1**.
 * Account $B$ connects to Account $A$'s IP on **Day 10**.
 * Account $B$ commits fraud on **Day 15**.
@@ -363,6 +370,7 @@ To prevent lookahead leakage, enforce a strict **Time-Respecting Dynamic Graph**
 
 1. **Temporal Edge Filtering**: An edge $e = (u, v, t_e)$ can only participate in message passing to score an event at time $t_{\text{query}}$ if:
    $$t_e < t_{\text{query}}$$
+
 2. **Delayed Label Quarantine (Observation Gap)**: Because chargebacks take 60–90 days to settle, transactions in the dynamic graph within $[t_{\text{query}} - 60\text{ days}, t_{\text{query}}]$ must be treated as **strictly unlabeled** ($y = \text{NULL}$).
 3. **Temporal Graph Networks (TGN)**: Maintain a running node memory vector $\mathbf{s}_v(t)$ that updates strictly sequentially as events occur:
    $$\mathbf{s}_v(t) = \text{RNN}\left(\mathbf{s}_v(t^-), \mathbf{m}_v(t)\right)$$
@@ -373,6 +381,7 @@ To prevent lookahead leakage, enforce a strict **Time-Respecting Dynamic Graph**
 
 ### The Problem
 In payment networks, certain entities possess massive out-degrees:
+
 * **Public Utility Billers**: Millions of customers pay ConEdison or Pacific Gas & Electric.
 * **Mass Merchants**: Amazon, Walmart, Apple.com, Uber.
 * **Public IPs & VPN Subnets**: Airport Wi-Fi, Starbucks networks, iCloud Private Relay.
@@ -417,9 +426,11 @@ In semi-supervised node classification, researchers frequently include neighbor 
 
 * **The Shortcut Trap**: During training, the GNN discovers a trivial local minimum:
   $$\hat{y}_v \approx \max_{u \in \mathcal{N}(v)} y_u$$
+
 * **The Production Crash**: In production, when a new synthetic identity or ATO attack occurs, **$0\%$ of their neighbors have been labeled yet** due to the 60-day chargeback lag. The model, having learned to rely on neighbor labels rather than structural/behavioral patterns, fails completely.
 
 ### The Engineering Solution: Ego-Masking & Label Dropping
+
 1. **Strict Feature / Target Separation**: Under no circumstances should ground-truth labels ($y \in \{0, 1\}$) or historical chargeback statuses be fed into node feature stores accessible by neighbor nodes.
 2. **Masked Auto-Encoder Pre-Training (GraphMAE)**: Train the GNN backbone using self-supervised link prediction or feature reconstruction without access to class labels. Fine-tune strictly on the downstream classification head.
 3. **Latent Risk Belief Propagation (Soft Labeling)**: If historical risk must be propagated, propagate the **prior model's predicted probability** $\hat{p}_u \in [0, 1]$ rather than hard labels, applying heavy temporal decay:
@@ -431,6 +442,7 @@ In semi-supervised node classification, researchers frequently include neighbor 
 
 ### The Problem
 Sophisticated fraudsters actively study fraud detection rules and deliberately execute **Adversarial Camouflage**:
+
 * **Feature Camouflage**: Fraudsters mimic normal users by maintaining consistent profile data, browsing legitimate pages, and making small normal purchases.
 * **Relation Camouflage (Heterophily)**: Fraudsters intentionally interact with highly trusted, legitimate accounts (e.g., sending $1 P2P payments to legitimate friends or transacting at high-reputation merchants) to blend into legitimate subgraphs.
 
@@ -468,6 +480,7 @@ flowchart TD
 
 1. **Label-Aware Similarity Measure**: Compute Cosine/MLP similarity between target node $v$ and neighbor $u$:
    $$S^{(k)}(v, u) = \sigma\left(\mathbf{w}_{\text{sim}}^T |\mathbf{h}_v^{(k-1)} - \mathbf{h}_u^{(k-1)}|\right)$$
+
 2. **Adaptive Neighbor Filtering (Top-$p$ Sampling)**: Rather than averaging all neighbors in $\mathcal{N}_r(v)$, sort neighbors by $S(v, u)$ and retain only the top $p_r^{(k)}$ percentile.
 3. **Reinforcement Learning Threshold Control**: Use a multi-armed bandit or policy gradient network to dynamically adjust $p_r^{(k)}$ per relation type, learning to aggressively filter relations where camouflage is rampant.
 
@@ -612,6 +625,7 @@ flowchart TD
 ```
 
 ### The Hybrid Pipeline Strategy:
+
 1. **Never run multi-hop GNN convolutions synchronously in the transaction authorization path**: Querying a 2-hop graph over a network introduces 80–250ms of network I/O and tail latency jitter (P99 spikes).
 2. **Pre-compute and materialize static/semi-dynamic graph embeddings** into a key-value store (Redis, Aerospike, DynamoDB) keyed by `Account_ID` and `Device_ID`.
 3. **Feed the 128-dimensional GNN embedding vector directly into a downstream LightGBM / CatBoost model** alongside raw transactional features (e.g., amount, MCC, distance).

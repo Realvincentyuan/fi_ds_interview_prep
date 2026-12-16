@@ -45,11 +45,13 @@ Target Customer Personas
 ### Question 2: What is the monthly break-even point in hours?
 
 #### Data Provided:
+
 - **Rent**: $8,000 / month
 - **Facility Maintenance & Utilities**: $8,000 / month
 - **Hourly Pricing**: $5 / hour
 
 #### Step-by-Step Calculation:
+
 1. **Total Monthly Fixed Costs (FC)**: `$8,000` (Rent) + `$8,000` (Maintenance) = `$16,000/month`
 2. **Break-Even Volume (Q_BE)**: Total Fixed Costs / Hourly Rate = `$16,000` / `$5.00` = **3,200 hours/month**
 
@@ -60,6 +62,7 @@ Target Customer Personas
 ### Question 3: If actual usage is 3,000 hours/month, what is the profitability over a 3-month period?
 
 #### Step-by-Step Calculation:
+
 1. **Monthly Revenue**: 3,000 hours × `$5/hour` = `$15,000`
 2. **Monthly Operating Profit (Loss)**: `$15,000` (Revenue) - `$16,000` (Costs) = `-$1,000/month`
 3. **Cumulative 3-Month Profitability**: `-$1,000` × 3 months = `-$3,000` *(A cumulative net loss of $3,000)*
@@ -69,6 +72,7 @@ Target Customer Personas
 ### Question 4: If the average customer books 10 hours per month, how many total customers do we currently have?
 
 #### Step-by-Step Calculation:
+
 - **Active Customer Base**: Total Billable Hours / Average Hours per Customer = 3,000 hours / 10 hours/customer = **300 active customers**
 
 ---
@@ -78,6 +82,7 @@ Target Customer Personas
 ### Question 5: To improve profitability, the company introduces a $60/month subscription. How many customers must subscribe to break even (assuming the rest remain on the 10-hour / $5 model)?
 
 #### Algebraic Setup:
+
 - Total Customer Base: **300 customers**
 - Let **X** = Number of customers converting to the `$60/month subscription`.
 - Remaining Non-Subscribers = **(300 - X)** customers.
@@ -85,6 +90,7 @@ Target Customer Personas
 - Target Revenue to Break Even: `$16,000`.
 
 #### Equation Formulation:
+
 - **Total Revenue** = Subscriber Revenue + Non-Subscriber Revenue = $16,000
 - (`$60` × X) + [`$5` × 10 × (300 - X)] = `$16,000`
 - `$60X` + `$50`(300 - X) = `$16,000`
@@ -93,6 +99,7 @@ Target Customer Personas
 - **X = 100 subscribers**
 
 #### Business Interpretation:
+
 - Exactly **100 subscribers** (paying `$60` = `$6,000`) and **200 non-subscribers** (paying `$50` = `$10,000`) generate `$6,000` + `$10,000` = `$16,000`, achieving an exact zero-profit break-even state.
 - **Conversion Rate Required**: 100 / 300 = **33.3%** adoption.
 
@@ -103,15 +110,18 @@ Target Customer Personas
 ### Question 6: In reality, 40% of the 300 customers converted to the subscription. Total booking hours increased by 10%, but total revenue actually declined by $300. Calculate the new average hours for non-subscribers and explain why revenue dropped.
 
 #### Step A: Calculate the New Total Revenue
+
 - **Baseline Revenue**: 3,000 hours × `$5` = `$15,000`
 - **New Total Revenue**: `$15,000` - `$300` = `$14,700`
 
 #### Step B: Segment the 300 Customers
+
 - **Subscribers (40%)**: 300 × 40% = **120 customers**
     - Subscriber Revenue = 120 × `$60` = `$7,200`
 - **Non-Subscribers (60%)**: 300 × 60% = **180 customers**
 
 #### Step C: Calculate the New Average Hours for Non-Subscribers (H)
+
 - **Total Revenue** = Subscriber Revenue + Non-Subscriber Revenue
 - `$14,700` = `$7,200` + (180 × `$5` × H)
 - `$14,700` - `$7,200` = 900 × H
@@ -162,12 +172,14 @@ To plot this frontier rapidly during an interview, determine the **two boundary 
 ```
 
 #### 1. Point A (Y-Intercept): 0% Non-Subscribers (100% Subscribers)
+
 - All 300 customers are subscribers paying $60/month.
 - Revenue = 300 × $60 = `$18,000`.
 - Since $18,000 exceeds the $16,000 fixed costs, the business is profitable with **zero hours required from non-subscribers**.
 - **Coordinate**: **(X = 0 hours, Y = 0%)**
 
 #### 2. Point B (X-Intercept): 100% Non-Subscribers (0% Subscribers)
+
 - All 300 customers are non-subscribers paying $5/hour.
 - To cover $16,000 fixed costs:
     - **Total Billable Hours Needed**: $16,000 / $5/hour = **3,200 hours**
@@ -176,6 +188,7 @@ To plot this frontier rapidly during an interview, determine the **two boundary 
 
 #### 3. General Break-Even Equation:
 Let **y** = fraction of non-subscribers (0 ≤ y ≤ 1), and **H** = average hours per non-subscriber:
+
 - **Revenue**: [300 × (1 - y) × $60] + [300 × y × $5 × H] = $16,000
 - $18,000(1 - y) + 1,500 · y · H = $16,000
 - 1,500 · y · H = $16,000 - $18,000(1 - y)
@@ -184,6 +197,7 @@ Let **y** = fraction of non-subscribers (0 ≤ y ≤ 1), and **H** = average hou
 
 #### Interview Graphing Rule:
 Connect **(0, 0%)** to **(10.67, 100%)**.  
+
 - Any operating point to the **RIGHT** of the line generates profit.
 - Any operating point to the **LEFT** of the line operates at a net loss.
 - Our current actual operating state: **Y = 60%** non-subscribers, **H = 8.33 hours**.

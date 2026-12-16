@@ -23,6 +23,7 @@ flowchart TD
 ```
 
 ### Key Variations:
+
 - **Encoder-Only (BERT, RoBERTa)**: Bidirectional context. Ideal for classification, fraud sentence embeddings, named entity recognition (NER).
 - **Decoder-Only (Llama 3, Gemini, Claude, GPT-4)**: Autoregressive causal masking. Dominates generative tasks, code generation, reasoning.
 - **Mixture of Experts (MoE)**: Sparse routing activates only top-$k$ expert sub-networks per token, dramatically lowering FLOPs while retaining parameter capacity.
@@ -53,6 +54,7 @@ flowchart LR
 ```
 
 ### Essential RAG Techniques for Production:
+
 1. **Hybrid Retrieval**: Combine dense semantic embeddings (cosine similarity over HNSW index) with sparse keyword search (BM25) via Reciprocal Rank Fusion (RRF) to capture exact transaction codes and account IDs.
 2. **Cross-Encoder Reranking**: Vector retrieval fetches top 50 candidates; a lightweight cross-encoder (e.g., BGE-reranker) computes joint token attention to narrow to top 5 highly relevant chunks.
 3. **Evaluation Framework (The RAG Triad)**:
@@ -87,6 +89,7 @@ $$\text{Thought} \rightarrow \text{Action (Tool Call)} \rightarrow \text{Observa
 ```
 
 ### Agent Reliability & Safety Controls:
+
 - **Deterministic Sandboxes**: LLMs propose tool calls via structured JSON schema, but execution happens in a validated backend service.
 - **Human-in-the-Loop (HITL)**: Actions with financial risk exceeding a threshold (e.g., refund > $200) require human approval.
 - **State Checkpointing**: Using state graphs (like LangGraph) for deterministic retries and rollback.
@@ -106,6 +109,7 @@ $$\phi_i = \sum_{S \subseteq F \setminus \{i\}} \frac{|S|! (|F| - |S| - 1)!}{|F|
 - **Top Reason Codes**: The top negative SHAP features directly translate to the Adverse Action Notice factors (e.g., "high credit card utilization", "delinquency in last 6 months").
 
 ### 2. Disparate Impact & Fairness Metrics
+
 - **Disparate Impact Ratio (DIR)**:
   $$\text{DIR} = \frac{P(\hat{Y} = 1 \mid \text{Protected Group})}{P(\hat{Y} = 1 \mid \text{Reference Group})}$$
   Must typically satisfy the 80% (4/5ths) rule to ensure non-discrimination.

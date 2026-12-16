@@ -129,6 +129,7 @@ WHERE status = 'APPROVED'
 Testing payment flows, checkout UX, or fraud thresholds differs fundamentally from testing typical social media apps due to **financial loss risk** and **regulatory compliance**.
 
 ### 1. Key Experimentation Considerations
+
 - **Sample Ratio Mismatch (SRM)**: Always run a Chi-Square test ($\chi^2$) on assignment counts before analyzing results. A mismatch frequently indicates routing drops or cache bugs.
 - **CUPED (Controlled-experiment Using Pre-Experiment Data)**:
   Fintech metrics (like GPV or spend) have heavy skew and high variance. CUPED reduces variance using pre-experiment baseline spend:
@@ -139,6 +140,7 @@ Testing payment flows, checkout UX, or fraud thresholds differs fundamentally fr
 
 ### 2. Decision Framework: Guardrail Metrics
 When evaluating a treatment variant (e.g., "Relax 3DS challenge on low-risk transactions"):
+
 - **Primary Metric**: Authorization rate (+1.4%).
 - **Guardrail 1 (Must not degrade)**: Fraud dispute rate (< 0.8% threshold).
 - **Guardrail 2**: P95 latency (< 120ms).

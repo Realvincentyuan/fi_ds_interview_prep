@@ -24,6 +24,7 @@ flowchart LR
 ```
 
 This case study analyzes a high-stakes market simulation frequently used in **Capital One Senior Business Manager** and top-tier **Economic Strategy / Consulting** interviews. It tests:
+
 1. **Microeconomic Intuition**: Constructing and interpreting a merit order supply stack.
 2. **Unilateral Market Power**: Identifying pivotal suppliers and optimizing the margin vs. volume frontier.
 3. **Multi-Asset Portfolio Bidding**: Deliberately sacrificing a marginal unit's volume to push up clearing prices for a massive baseload asset (cross-subsidization).
@@ -92,8 +93,10 @@ flowchart TD
 3. **The Pivotal Supplier Test & Residual Demand**:
     - Total competitor capacity cheaper than A is:
      $$\text{Capacity}_{D+B+C} = 300 + 600 + 600 = 1,500\text{ kW}$$
+
     - Residual demand facing Plant A is:
      $$\text{Residual Demand}_A = \text{Demand} - \text{Capacity}_{D+B+C} = 1,700 - 1,500 = 200\text{ kW}$$
+
     - Because residual demand is strictly positive (`> 0`), **Plant A is a Pivotal Supplier**. The market operator *must* clear at least `200 kW` from Plant A (or more expensive peakers) to avoid grid failure. Plant A has unilateral power to set the market clearing price.
 
 ---
@@ -106,23 +109,28 @@ flowchart TD
 ### Quantitative Evaluation of Bidding Strategies
 
 #### Option A: Cost-Reflective Bidding (Bid `4.0¢`)
+
 - **Clearing Mechanics**: D (`300`), B (`600`), C (`600`), and A (`200`) clear the market.
 - **Clearing Price ($P^*$)**: `4.0¢/kW`.
 - **Plant A Volume**: `200 kW`.
 - **Plant A Unit Margin**: `4.0¢ - 4.0¢ = 0.0¢`.
 - **Profit**:
   $$\Pi_A = 200\text{ kW} \times (4.0¢ - 4.0¢) = \$0.00$$
+
 - *Outcome*: Terrible outcome. Plant A sells `200 kW` of power but captures zero economic profit.
 
 #### Option B: Minimal Markup (Bid `4.1¢`)
+
 - **Clearing Mechanics**: Plant A is still well below Plant E (`7.0¢`), so A clears `200 kW`.
 - **Clearing Price ($P^*$)**: `4.1¢/kW`.
 - **Plant A Volume**: `200 kW`.
 - **Profit**:
   $$\Pi_A = 200\text{ kW} \times (4.1¢ - 4.0¢) = 200 \times 0.1¢ = 20¢ = \$0.20$$
+
 - *Outcome*: Captures nominal margin, but leaves enormous economic rent on the table.
 
 #### Option C: Strategic Profit-Maximizing Bid (Bid `7.0¢` or `6.99¢`)
+
 - **Market Dynamic**: The next cheapest available capacity is **Plant E (`100 kW @ 7.0¢`)**.
 - **Clearing Mechanics**:
     - If Plant A bids just below E (`6.99¢`, or `7.0¢` under tie-breaking priority):
@@ -133,9 +141,11 @@ flowchart TD
 - **Plant A Unit Margin**: `7.0¢ - 4.0¢ = 3.0¢/kW`.
 - **Profit**:
   $$\Pi_A = 200\text{ kW} \times (7.0¢ - 4.0¢) = 200 \times 3.0¢ = 600¢ = \$6.00$$
+
 - *Outcome*: **Global Maximum for Standalone Plant A!**
 
 #### Option D: Overbidding Pressure Test (Bid `8.0¢`)
+
 - **Market Dynamic**: If Plant A bids `8.0¢`, it becomes more expensive than Plant E (`7.0¢`).
 - **Clearing Mechanics**:
     - Plant E (`100 kW @ 7.0¢`) enters the dispatch queue before Plant A!
@@ -147,6 +157,7 @@ flowchart TD
 - **Plant A Unit Margin**: `8.0¢ - 4.0¢ = 4.0¢/kW`.
 - **Profit**:
   $$\Pi_A = 100\text{ kW} \times (8.0¢ - 4.0¢) = 100 \times 4.0¢ = 400¢ = \$4.00$$
+
 - *Trade-Off Analysis*: Bidding `8.0¢` increases unit margin by `+1.0¢` (`4.0¢` vs `3.0¢`), but cuts volume in half (`100 kW` vs `200 kW`). Because:
   $$\Delta \text{Volume Loss} (-100\text{ kW} \times 3.0¢ = -\$3.00) > \Delta \text{Margin Gain} (+100\text{ kW} \times 1.0¢ = +\$1.00)$$
   Net profit falls from `$6.00` to `$4.00`.
@@ -193,25 +204,32 @@ flowchart LR
 ### Step-by-Step Mathematical Evaluation of Portfolio Scenarios
 
 #### Scenario 1: Plant A Bids `7.0¢` (The Standalone Optimum)
+
 - **Clearing Price ($P^*$)**: `7.0¢/kW`.
 - **Plant A**: Sells `200 kW`, margin = `7.0¢ - 4.0¢ = 3.0¢`.
   $$\Pi_A = 200 \times 3.0¢ = \$6.00$$
+
 - **Plant B**: Sells `600 kW`, margin = `7.0¢ - 3.0¢ = 4.0¢`.
   $$\Pi_B = 600 \times 4.0¢ = 2,400¢ = \$24.00$$
+
 - **Total Portfolio Profit**:
   $$\Pi_{\text{Portfolio}} = \$6.00 + \$24.00 = \$30.00$$
 
 ---
 
 #### Scenario 2: Plant A Bids `8.0¢` (Sacrificing A to Enrich B)
+
 - **Clearing Mechanics**: Plant E (`100 kW @ 7.0¢`) is dispatched ahead of A. Plant A fills the final `100 kW`.
 - **Clearing Price ($P^*$)**: `8.0¢/kW` (set by Plant A).
 - **Plant A**: Sells `100 kW`, margin = `8.0¢ - 4.0¢ = 4.0¢`.
   $$\Pi_A = 100 \times 4.0¢ = \$4.00 \quad (-\$2.00\text{ vs Scenario 1})$$
+
 - **Plant B**: Sells `600 kW`, margin = `8.0¢ - 3.0¢ = 5.0¢`.
   $$\Pi_B = 600 \times 5.0¢ = 3,000¢ = \$30.00 \quad (+\$6.00\text{ vs Scenario 1})$$
+
 - **Total Portfolio Profit**:
   $$\Pi_{\text{Portfolio}} = \$4.00 + \$30.00 = \$34.00 \quad (+\$4.00\text{ net corporate profit!})$$
+
 - *Conclusion*: **Scenario 2 beats Scenario 1 by `$4.00`**. The `$6.00` uplift on Plant B easily absorbs the `$2.00` sacrifice on Plant A.
 
 ---
@@ -245,20 +263,25 @@ gantt
 ```
 
 #### What Happens to the Market Clearing Price?
+
 - The last unit required to meet demand is **Plant F (`100 kW @ 8.0¢`)**.
 - Neither Plant G (`9.0¢`) nor Plant A (`9.0¢`) is dispatched!
 - Therefore, **the Market Clearing Price is `8.0¢`, NOT `9.0¢`!**
 
 #### The Portfolio Financial Result of Bidding `9.0¢`:
+
 - **Market Clearing Price ($P^*$)**: `8.0¢/kW`.
 - **Plant A**: Excluded from dispatch (`0 kW` sold).
   $$\Pi_A = 0 \times (8.0¢ - 4.0¢) = \$0.00$$
+
 - **Plant B**: Sells `600 kW` at `8.0¢`.
   $$\Pi_B = 600 \times (8.0¢ - 3.0¢) = 600 \times 5.0¢ = \$30.00$$
+
 - **Total Portfolio Profit**:
   $$\Pi_{\text{Portfolio}} = \$0.00 + \$30.00 = \$30.00$$
 
 ### Why Bidding `9.0¢` Fails: The Economic Principle
+
 - Bidding `9.0¢` results in **`$30.00`**, which is **`$4.00` worse** than bidding `8.0¢` (`$34.00`).
 - **The Core Flaw**: By bidding `9.0¢`, Plant A completely surrendered its **pricing power to competitor Plant F**. Because Plant F is willing to produce at `8.0¢`, Plant F sets the price ceiling at `8.0¢` while stealing Plant A's remaining `100 kW` volume.
 - To achieve the maximum portfolio profit of **`$34.00`**, Plant A must bid **`8.0¢`** itself (or `7.99¢`):
@@ -282,6 +305,7 @@ gantt
 
 ### 1. The Principal-Agent Dilemma & Organizational Alignment
 In a decentralized corporate structure:
+
 - **Plant A's General Manager**: Performance bonus is tied to Plant A's standalone P&L. Plant A's GM will fight fiercely to bid `7.0¢` (capturing `$6.00` profit) and will actively refuse to bid `8.0¢` (which cuts their division's profit to `$4.00`).
 - **Plant B's General Manager**: Would love Plant A to bid `8.0¢` because Plant B gets a free `+$6.00` windfall without lifting a finger.
 - **The Senior Business Manager Solution**:
@@ -290,6 +314,7 @@ In a decentralized corporate structure:
 
 ### 2. Antitrust & Market Manipulation Risks (Economic Withholding)
 In regulated markets (FERC, FTC, state public utility commissions):
+
 - Intentionally bidding an asset above its marginal cost or withholding generation capacity to artificially inflate market clearing prices for affiliate units is classified as **Economic Withholding / Market Manipulation**.
 - Regulators apply the **Conduct & Impact Test**:
     - *Conduct*: Did the generator bid substantially above its reference marginal cost?

@@ -78,11 +78,13 @@ GBDTs iteratively train shallow decision trees to predict the negative gradient 
 > **F_m(x) = F_{m-1}(x) + γ_m · h_m(x)**
 
 ### Why GBDT Dominates Tabular Risk Modeling:
+
 1. **Handles Heterogeneous Data**: Mixes continuous transaction amounts, categorical MCC merchant codes, and sparse binary flags without requiring uniform scaling.
 2. **Robust to Outliers**: Splitting operates on feature rank order rather than raw metric distance.
 3. **Automated Null Handling**: Learns default split branch directions for missing bureau attributes.
 
 ### Key Algorithmic Distinctions:
+
 - **XGBoost**: Traditionally uses level-wise (depth-wise) tree growth and exact or approximate histogram binning.
 - **LightGBM**: Uses **leaf-wise (best-first)** growth with depth constraints, combined with **GOSS (Gradient-based One-Side Sampling)** and histogram binning ($K=255$), achieving the fastest training and inference throughput.
 - **CatBoost**: Uses oblivious (symmetric) trees and online ordered target statistics, eliminating target leakage in high-cardinality categorical attributes.
@@ -119,6 +121,7 @@ Transforms raw logistic regression log-odds into a consumer-friendly score:
 > **Score = Offset + Factor × ln(Odds)**
 
 Where parameters are derived from two business constants:
+
 - **Target Score** ($S_0$) at **Target Odds** ($O_0$) (e.g., Score = 600 at Odds = 50:1).
 - **Points to Double the Odds (PDO)** (e.g., 20 points):
 
@@ -130,6 +133,7 @@ Where parameters are derived from two business constants:
 ## 4. Unsupervised Anomaly Detection
 
 ### 1. Isolation Forest
+
 - **Principle**: Anomalies are "few and different", requiring significantly fewer random splits to isolate in feature space.
 - **Anomaly Score**:
   > **Score(x, n) = 2^( - E[h(x)] / c(n) )**
@@ -138,6 +142,7 @@ Where parameters are derived from two business constants:
 - If `Score ≈ 1.0`, the transaction is a clear anomaly; if `Score < 0.5`, it is typical baseline behavior.
 
 ### 2. Autoencoder Reconstruction Loss
+
 - Neural network bottleneck architecture trained strictly on legitimate historical transactions:
   > **Reconstruction Loss = || x - x_hat ||^2**
 - Novel attack vectors produce elevated reconstruction error due to unseen attribute combinations.
@@ -147,6 +152,7 @@ Where parameters are derived from two business constants:
 ## 5. Metric Evaluation & Probability Calibration
 
 ### ROC-AUC vs. PR-AUC
+
 - **ROC-AUC**: Plots True Positive Rate vs False Positive Rate. When the negative class is massive (99.9% legitimate volume), FPR remains deceptively small even with thousands of false alerts.
 - **PR-AUC**: Plots Precision vs Recall. Directly penalizes models that generate excessive false alarms. **Always prioritize PR-AUC for fraud and AML.**
 
@@ -171,6 +177,7 @@ flowchart LR
 ---
 
 ## 🔗 Next Steps & Reading Path
+
 1. Read **[01. Financial Models Deep Dive](01_financial_models_deep_dive.md)** for credit scorecards, EBMs, survival analysis, and regulatory validation.
 2. Read **[02. Fraud Detection ML Implementation](02_fraud_detection_ml_implementation.md)** for feature selection, hyperparameter tuning, and sub-5ms low-latency serving.
 3. Review **[03. Data Science Interview Q&A](03_data_science_interview_qa.md)** to prepare executive interview answers for top financial firms.

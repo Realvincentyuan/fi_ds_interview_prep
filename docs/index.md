@@ -26,6 +26,7 @@ fi_ds_interview_prep/
 ## 📚 Module Overviews & Quick Links
 
 ### 💳 [01. Payment Systems & Payment Networks](01_payment_systems_and_networks/README.md)
+
 - **The Four-Party Model**: Cardholders, Merchants, Payment Gateways/Acquirers, Payment Networks (Visa/MC), and Issuing Banks (Capital One, Chase).
 - **Transaction Lifecycles**: Split-second Authorization (< 2s) vs. Batch Clearing vs. Settlement (T+1/T+3).
 - **Financial Economics**: Interchange breakdown, network assessment, merchant discount rate (MDR), and Durbin amendment caps.
@@ -35,6 +36,7 @@ fi_ds_interview_prep/
 ---
 
 ### 🛡️ [02. Fraud Detection & Risk Management](02_fraud_detection_and_risk/README.md)
+
 - **Fraud Taxonomies**: Card-Not-Present (CNP), Account Takeover (ATO), Synthetic Identity, Bust-Out, and Friendly Fraud.
 - **Real-Time Scoring Architecture**: Sub-50ms latency budget, dual-tier rule and ML engines, and in-memory caches.
 - **Streaming Feature Engineering**: Sliding window velocity counters (`10m`, `1h`, `24h`), impossible travel heuristics, and entity novelty.
@@ -45,6 +47,7 @@ fi_ds_interview_prep/
 ---
 
 ### 📊 [03. Data Analytics & Product Experimentation](03_data_analytics/README.md)
+
 - **Payments KPI Hierarchy**: Gross Payment Volume (GPV), Net Take Rate, Authorization Rate, Chargeback Ratio, and Loss bps.
 - **Advanced SQL Patterns**: Rolling transaction window aggregations, monthly cohort retention analysis, and decline chain detection.
 - **Experimentation in Fintech**: Sample Ratio Mismatch (SRM), variance reduction via **CUPED**, two-sided network spillover, and risk guardrail metrics.
@@ -52,6 +55,7 @@ fi_ds_interview_prep/
 ---
 
 ### 🤖 [04. AI Fundamentals & GenAI Architectures](04_ai_fundamentals/README.md)
+
 - **Foundation Models**: Scaled dot-product self-attention, Encoder vs. Decoder architectures, and Mixture of Experts (MoE).
 - **Enterprise Financial RAG**: Dense vector + BM25 hybrid search, cross-encoder rerankers, and RAG Triad evaluation.
 - **AI Agents**: ReAct loops, deterministic schema-validated tool calling, and human-in-the-loop (HITL) safety boundaries.
@@ -60,6 +64,7 @@ fi_ds_interview_prep/
 ---
 
 ### 🧠 [05. Machine Learning Algorithms for Risk & Payments](05_ml_algorithms/README.md)
+
 - **Gradient Boosted Decision Trees (GBDT)**: LightGBM leaf-wise tree growth, histogram binning, and handling missing values.
 - **Credit Scorecards**: Weight of Evidence (WOE), Information Value (IV), and log-odds scaling to score points.
 - **Unsupervised Anomaly Detection**: Isolation Forests, autoencoder reconstruction errors, and Mahalanobis distance.
@@ -68,6 +73,7 @@ fi_ds_interview_prep/
 ---
 
 ### 💼 [06. Case Studies & System Design](06_case_studies/README.md)
+
 - **The 6-Step Fintech Case Interview Framework**: Scoping → Architecture → Signal Design → Modeling → Evaluation → Failure Modes.
 - **[Case Study 01: Real-Time Fraud Detection Engine](06_case_studies/case_01_realtime_fraud_detection.md)**: 15k TPS, < 40ms P99 latency, LightGBM + ONNX, Redis sliding windows.
 - **[Case Study 02: Payment Routing & Auth Optimization](06_case_studies/case_02_payment_routing_authorization.md)**: Contextual Thompson Sampling, network tokenization, and soft decline recovery.

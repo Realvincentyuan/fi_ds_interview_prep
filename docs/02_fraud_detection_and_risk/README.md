@@ -39,6 +39,7 @@ flowchart TD
 ```
 
 ### Latency Budget Allocation (Total Target: ~80ms)
+
 - Network Transport & TLS termination: 20ms
 - Hard rules & Sanction screening: 10ms
 - Feature Store lookup (P99): 15ms
@@ -52,18 +53,22 @@ flowchart TD
 Real-time fraud models rely heavily on **velocity** and **behavioral delta** features computed on sliding windows:
 
 ### 1. Velocity Counters
+
 - `cnt_txns_last_5m`, `cnt_txns_last_1h`, `cnt_txns_last_24h`
 - `sum_amount_last_1h`, `sum_amount_last_24h`
 - `cnt_distinct_cards_per_device_last_24h`
 - `cnt_distinct_ips_per_account_last_7d`
 
 ### 2. Behavioral Distance & Ratio Features
+
 - Ratio of current transaction amount to customer's historical 30-day average:
   $$\text{Amount Ratio} = \frac{\text{Amount}_{current}}{\mu_{\text{30d}} + \epsilon}$$
+
 - Deviation from usual time of day / day of week.
 - Merchant Category Code (MCC) entropy / novelty score.
 
 ### 3. Geolocation & Impossible Travel
+
 - Geodesic distance between current transaction IP and last known login/transaction location.
 - **Speed of Travel**:
   $$\text{Velocity}_{\text{geo}} = \frac{\text{Distance}(Lat_1, Lon_1, Lat_2, Lon_2)}{\Delta t}$$
@@ -74,6 +79,7 @@ Real-time fraud models rely heavily on **velocity** and **behavioral delta** fea
 ## 4. Modeling Methodologies & Challenges
 
 ### 1. Extreme Class Imbalance (0.01% - 0.5% fraud rate)
+
 - **Do NOT rely on accuracy**: A model predicting all 0s has 99.9% accuracy but 0 utility.
 - **Resampling Trade-offs**:
     - Downsampling negatives: Speeds up training, but alters baseline predicted probabilities → requires Platt scaling / probability recalibration:
@@ -84,11 +90,13 @@ Real-time fraud models rely heavily on **velocity** and **behavioral delta** fea
   $$L = - \sum \left( C_{FN} \cdot y \log(p) + C_{FP} \cdot (1-y) \log(1-p) \right)$$
 
 ### 2. The Delayed Label Problem (Mature vs. Immature Labels)
+
 - Fraud takes **30 to 90 days** to be reported via cardholder disputes and chargeback cycles.
 - **Danger**: Recent transactions labeled `0` might actually be fraud that hasn't been reported yet.
 - **Solution**: Use an observation buffer / performance window (e.g., train models on data older than 60-90 days, or apply survival analysis and semi-supervised label estimation).
 
 ### 3. Evaluation Metrics That Matter
+
 - **PR-AUC (Precision-Recall AUC)**: Far superior to ROC-AUC under extreme imbalance.
 - **Recall at Fixed False Positive Rate**: e.g., "What is our Recall when FPR ≤ 0.1%?"
 - **Expected Value Optimization**:
@@ -111,6 +119,7 @@ graph TD
 ```
 
 ### Key Graph Algorithms:
+
 1. **Connected Components / Bipartite Projection**: Cluster entities that share $k \ge 2$ identifiers.
 2. **PageRank / Random Walk with Restart**: Measure proximity of an unknown node to known bad seed nodes.
 3. **Graph Neural Networks (GNNs)**: E.g., Relational Graph Convolutional Networks (R-GCN) or GraphSAGE to aggregate neighborhood embeddings for node classification.

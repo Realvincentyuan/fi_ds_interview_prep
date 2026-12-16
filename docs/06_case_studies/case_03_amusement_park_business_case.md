@@ -69,11 +69,13 @@ Amusement Park Profit = Total Revenue - Total Costs
 Do **NOT** assume 1.6 million visits = 1.6 million unique customers! And do **NOT** assume ticket sales equal total revenue!
 
 #### Proactive Questions to Ask:
+
 1. *"What is the volume breakdown across the three ticket price tiers?"*
 2. *"Does 1.6 million represent total visits (turnstile entries) or unique individual customers?"*
 3. *"How much of the $80M revenue comes from admission tickets versus in-park spending (F&B, retail)?"*
 
 #### Interviewer Data Drop:
+
 - **Ticket Volume Distribution**:
     - Standard Adult ($50): 60% of tickets
     - Child / Senior ($30): 30% of tickets
@@ -89,6 +91,7 @@ Do **NOT** assume 1.6 million visits = 1.6 million unique customers! And do **NO
 > **P_ticket** = (60% × `$50`) + (30% × `$30`) + (10% × `$90`) = `$30` + `$9` + `$9` = `$48.00`
 
 #### 2. Admissions vs. In-Park Ancillary Revenue:
+
 - **Ticket Admissions Revenue**: 1,600,000 visits × `$48.00` = `$76,800,000` ($76.8M)
 - **In-Park Ancillary Revenue**: `$80.0M` (Total) - `$76.8M` (Admissions) = `$3,200,000` ($3.2M)
 - **Average In-Park Spending per Visit**: `$3,200,000` / 1,600,000 visits = `$2.00/visit`
@@ -96,10 +99,12 @@ Do **NOT** assume 1.6 million visits = 1.6 million unique customers! And do **NO
 *(Note: In variations where single day tickets average $40 and total revenue is $80M, ticket revenue is $64M, yielding in-park spending of (`$80M` - `$64M`) / 1.6M = `$10.00/visit`. Always confirm the exact numbers given by the interviewer).*
 
 #### 3. Baseline Profit and Cost Decomposition:
+
 - **Total Profit**: `$80,000,000` × 45% = `$36,000,000`
 - **Total Costs**: `$80,000,000` - `$36,000,000` = `$44,000,000`
 
 When asked how costs split:
+
 - **Variable Cost per Visit (VC)**: $15 per attendee ⟹ 1.6M × `$15` = `$24,000,000`
 - **Fixed Costs (FC)**: `$44M` - `$24M` = `$20,000,000`
 - **Verdict**: Baseline is strongly profitable ($36M operating profit).
@@ -135,6 +140,7 @@ Cons / Operational Risks:
 > *"Suppose we launch the Season Pass at $60. 35% of our 1.0M customer base buys the Season Pass, while 65% continues buying Single-Day Tickets (averaging $40). How does this affect our P&L?"*
 
 #### ⚠️ Critical Pitfall:
+
 1. **Customer Base vs. Ticket Count**: 35% applies to the **1,000,000 unique customers**, not the 1.6M visits!
 2. **Frequency Shift**: Passholders visit more frequently! Assume Season Pass holders visit **3.0 times per year**, while Single-Day buyers visit **1.2 times per year**.
 3. **In-Park Spending Recurs Every Visit**: Passholders pay admissions once, but they buy F&B and merchandise *every single visit* (assume \$10/visit in-park spend)!
@@ -145,6 +151,7 @@ Cons / Operational Risks:
 ### Step 3: Recalculating the Shifted P&L
 
 #### 1. Customer Breakdown & Attendance:
+
 - **Season Pass Customers**: 1,000,000 × 35% = 350,000 passholders.
     - Season Pass Visits = 350,000 × 3.0 = 1,050,000 visits.
 - **Single-Day Customers**: 1,000,000 × 65% = 650,000 day visitors.
@@ -152,6 +159,7 @@ Cons / Operational Risks:
 - **Total New Attendance**: 1,050,000 + 780,000 = 1,830,000 visits (+14.4% increase).
 
 #### 2. New Revenue Stream:
+
 - **Season Pass Admissions**: 350,000 × `$60` = `$21,000,000`
 - **Single-Day Admissions**: 780,000 × `$40` = `$31,200,000`
 - **Total Admissions Revenue**: `$21.0M` + `$31.2M` = `$52.2M` *(down from baseline gate revenue ⟹ Admissions Cannibalization!)*
@@ -159,11 +167,13 @@ Cons / Operational Risks:
 - **Total New Revenue**: `$52.2M` + `$18.3M` = `$70,500,000`
 
 #### 3. New Cost Structure:
+
 - **Variable Costs**: 1,830,000 visits × `$15/visit` = `$27,450,000`
 - **Fixed Costs**: Unchanged at `$20,000,000`
 - **Total New Costs**: `$27.45M` + `$20.0M` = `$47,450,000`
 
 #### 4. New Profit & Margin Analysis:
+
 - **New Operating Profit**: `$70,500,000` - `$47,450,000` = `$23,050,000`
 - **New Profit Margin**: `$23.05M` / `$70.50M` ≈ **32.7%**
 
@@ -180,6 +190,7 @@ At $60 with 3 visits per passholder, profit drops from `$36.0M to $23.05M`!
 > *"An adjacent 50-acre plot of land is available. If we expand, we can build a new themed water park and high-speed roller coaster. This will expand total capacity by 40%, generating 2,500,000 total annual visits. Average ticket price across the expanded park will be $45, in-park spend remains $10/visit, and variable cost per visit is $16. Land rent and financing cost adds $6M to fixed costs annually (new FC = $26M). Should we acquire this land?"*
 
 ### Calculation:
+
 1. **Total Revenue**:
     - Admissions: 2,500,000 × `$45` = `$112,500,000`
     - In-Park Spend: 2,500,000 × `$10` = `$25,000,000`
@@ -259,6 +270,7 @@ flowchart TD
 > **Calculation**: (0.85 × `$71.5M`) + (0.15 × `-$5.0M`) = `$60.775M` - `$0.750M` = `$60.025M`
 
 #### Comparison:
+
 - **Option A (Guaranteed Deal)**: `$67.0M` (Guaranteed certainty)
 - **Option B (Auction Bidding)**: `$60.025M` (Expected Value)
 

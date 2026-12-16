@@ -2,6 +2,7 @@
 
 ## 1. Problem Statement
 Design an end-to-end Machine Learning System to evaluate payment authorization requests in real-time for an international payment processor.
+
 - **Traffic**: Peak 15,000 Transactions Per Second (TPS).
 - **Latency SLA**: Total ML decision must return within **40 milliseconds** (P99).
 - **Baseline Fraud Rate**: ~0.08% of transaction volume.
@@ -47,6 +48,7 @@ flowchart TD
 ## 3. Real-Time Feature Store Schema & Signals
 
 ### Entity Identifiers
+
 - `user_id`, `card_fingerprint` (salted SHA256 of PAN), `device_id`, `ip_address`, `merchant_id`.
 
 ### In-Memory Redis Feature Set (< 10ms lookup)
@@ -64,10 +66,12 @@ flowchart TD
 ## 4. Modeling Strategy & Imbalance Handling
 
 ### Model Architecture
+
 - **Primary Model**: Optimized **LightGBM** compiled to **ONNX Runtime** with multithreading on C++ microservice (average inference latency ~2.8ms on 4 CPU cores).
 - **Secondary (Async) Deep Learning / GNN Model**: Runs in background (200ms budget) for larger ticket sizes (> $1,000) or manual review queues to evaluate graph connectivity.
 
 ### Handling Severe Class Imbalance (0.08% positive rate)
+
 1. **Focal Loss Formulation**:
    $$FL(p_t) = -\alpha_t (1 - p_t)^\gamma \log(p_t)$$
    Down-weights well-classified easy negatives and focuses gradient updates on hard borderline transactions.

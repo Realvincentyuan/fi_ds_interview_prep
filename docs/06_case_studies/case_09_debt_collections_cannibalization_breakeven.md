@@ -53,6 +53,7 @@ $$\text{Expected Value per Account (EV}_{\text{base}}\text{)} = \frac{\$30,000}{
 
 #### 2. Proposed Promotion Expected Recovery
 When extending the 60% settlement offer:
+
 * **Full-Pay Recovery**: $10\% \times 100 \times \$2,000 = 10 \times \$2,000 = \mathbf{\$20,000}$
 * **Settlement Recovery**: $10\% \times 100 \times (60\% \times \$2,000) = 10 \times \$1,200 = \mathbf{\$12,000}$
 * **Non-Payers**: $80\% \times 100 \times \$0 = \mathbf{\$0}$
@@ -200,6 +201,7 @@ A signature of an elite Capital One analyst is demonstrating that the **60.0% br
 ### Proof:
 
 Let:
+
 * $P_{\text{full}}$ = Full balance owed (`$2,000`)
 * $P_{\text{offer}}$ = Settlement amount (`$1,200`)
 * $C$ = Number of cannibalized customers
@@ -263,6 +265,7 @@ flowchart TD
 
 ### 1. Dynamic Waterfall Staging (Preventing Cannibalization by Design)
 The fundamental flaw of the proposed strategy is presenting the settlement offer to **all customers simultaneously**.  
+
 * **Recommended Architecture**: Implement a **Two-Stage Temporal Waterfall**:
   * **Stage 1 (Days 1 to 60 Past Due)**: Aggressive standard demand outreach. Capture the 15% of customers who have the liquidity to pay in full.
   * **Stage 2 (Days 90+ Past Due / Pre-Charge-Off)**: For accounts that have refused or failed Stage 1, present the 60% settlement offer.
@@ -270,17 +273,20 @@ The fundamental flaw of the proposed strategy is presenting the settlement offer
 
 ### 2. Credit Bureau Reporting Disincentive
 To deter moral hazard and preserve credit discipline:
+
 * Full payers receive a credit report update: **`"Paid in Full - Current"`** (minimal credit score damage).
 * Settlement payers receive: **`"Settled for Less Than Full Balance"`** (severe derogatory mark, suppressing credit scores for 7 years).
 * Communicating this trade-off during collections calls naturally sorts customers based on their true willingness to pay (second-degree price discrimination).
 
 ### 3. Ability-to-Pay (ATP) Machine Learning Model
 Instead of universal broadcast offers, train an XGBoost propensity model using:
+
 * External bureau attributes (debt-to-income, credit inquiries, trade lines in default).
 * Historical deposit cash flow data (checking account balance velocity, direct deposit continuity).
 * **Targeting Rule**: Restrict 60% settlement offers exclusively to cardholders with low liquidity scores (high probability of zero recovery), shielding high-liquidity cardholders for full collection.
 
 ### 4. Champion-Challenger Rollout Plan
+
 * **Rollout Structure**: 80% Control (Standard Demand) vs. 20% Challenger (Settlement Offer).
 * **Primary KPI**: Net Cash Recovered per Gross Defaulted Balance ($NPV / \text{Receivables}$).
 * **Guardrail KPIs**:
